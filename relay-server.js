@@ -8,7 +8,7 @@ console.log(`WebSocket relay server running on port ${PORT}`);
 let clients = [];
 
 wss.on('connection', (ws) => {
-  if (clients.length >= 2) {
+  if (clients.length >= 20) {
     ws.send('Server full. Try later.');
     ws.close();
     return;
