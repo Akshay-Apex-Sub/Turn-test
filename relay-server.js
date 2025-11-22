@@ -1,8 +1,9 @@
 const WebSocket = require('ws');
-const PORT = process.env.PORT || 8080;
 
+// Must use Render's dynamic port
+const PORT = process.env.PORT || 8080;
 const wss = new WebSocket.Server({ port: PORT });
-console.log(`Relay server running on port ${PORT}...`);
+console.log(`WebSocket relay server running on port ${PORT}`);
 
 let clients = [];
 
@@ -13,9 +14,10 @@ wss.on('connection', (ws) => {
     return;
   }
 
-  ws.send('Please send your name:');
   ws.name = null;
   clients.push(ws);
+
+  ws.send('Please send your name:');
 
   ws.on('message', (msg) => {
     if (!ws.name) {
@@ -23,6 +25,7 @@ wss.on('connection', (ws) => {
       ws.send(`Hello ${ws.name}, you are connected.`);
       return;
     }
+
     clients.forEach(c => {
       if (c !== ws && c.readyState === WebSocket.OPEN) {
         c.send(`${ws.name}: ${msg.toString()}`);
